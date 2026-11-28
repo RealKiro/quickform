@@ -6,7 +6,7 @@ except ImportError:
     pass
 
 import os, json, re, uuid, random, string, io, base64, logging, threading, time
-import requests, urllib.parse, pandas as pd
+import requests, urllib.parse, csv
 from datetime import datetime
 from dotenv import load_dotenv
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -15,9 +15,6 @@ from sqlalchemy import create_engine, Column, Integer, String, Text, DateTime, F
 from sqlalchemy.orm import sessionmaker, relationship, declarative_base
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
 from flask_babel import Babel, gettext, ngettext, lazy_gettext, _
 # 配置日志
 logging.basicConfig(
@@ -2462,11 +2459,21 @@ def export_data(task_id):
                     'raw_data': sub.data
                 })
         
-        df = pd.DataFrame(data_list)
-        
-        # 创建CSV文件
-        output = io.BytesIO()
-        df.to_csv(output, index=False, encoding='utf-8-sig')
+        # 用标准库 csv 导出，避免为一次导出引入 pandas + numpy（镜像体积大头）
+        # 收集所有字段名（按首次出现顺序），行为对齐 pandas.DataFrame 的列对齐
+        fieldnames = []
+        for row in data_list:
+            for key in row:
+                if key not in fieldnames:
+                    fieldnames.append(key)
+
+        text_buf = io.StringIO()
+        writer = csv.DictWriter(text_buf, fieldnames=fieldnames, extrasaction='ignore')
+        writer.writeheader()
+        writer.writerows(data_list)
+
+        # utf-8-sig 带 BOM，Excel 打开中文不乱码
+        output = io.BytesIO(text_buf.getvalue().encode('utf-8-sig'))
         output.seek(0)
         
         # 发送文件（兼容不同版本的Flask）
