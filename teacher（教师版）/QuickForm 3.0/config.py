@@ -13,6 +13,13 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'dev_secret_key')
 if IN_CONTAINER and SECRET_KEY == 'dev_secret_key':
     raise RuntimeError('容器部署必须设置 SECRET_KEY 环境变量，例如 -e SECRET_KEY=$(openssl rand -hex 32)')
 
+# 管理员账号：容器首次启动时由 docker-entrypoint.sh 调用 bootstrap_admin.py 重置种子账号。
+# 仅在首次启动生效，之后用户在 Web 界面改的密码不会被环境变量覆盖。
+ADMIN_USER = os.getenv('ADMIN_USER', 'wst').strip() or 'wst'
+ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', '')
+if IN_CONTAINER and not ADMIN_PASSWORD:
+    raise RuntimeError('容器部署必须设置 ADMIN_PASSWORD 环境变量，例如 -e ADMIN_PASSWORD=$(openssl rand -base64 18)')
+
 # 服务监听端口。本地直接运行保持原端口 5001；
 # 容器部署由 Dockerfile 注入 PORT=8080（非 root 无法绑定 80 特权端口）
 PORT = int(os.getenv('PORT', '5001'))

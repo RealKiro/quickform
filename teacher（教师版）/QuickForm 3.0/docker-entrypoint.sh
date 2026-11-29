@@ -19,6 +19,11 @@ fi
 # 群晖共享文件夹 /bind mount 的属主通常是 root，需改为 appuser 才能写入 SQLite
 chown -R appuser:appuser /data
 
+# 首次启动时按 ADMIN_USER / ADMIN_PASSWORD 重置管理员账号（幂等，有标记则跳过）
+if [ -n "$ADMIN_PASSWORD" ]; then
+    su-exec appuser python /app/bootstrap_admin.py
+fi
+
 # 检测旧布局误挂载：若 /app/data 不再是符号链接，说明被挂载覆盖了，给出明确提示
 if [ ! -L /app/data ]; then
     echo "[entrypoint] 警告：/app/data 不是符号链接，疑似被直接挂载覆盖。" >&2
