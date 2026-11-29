@@ -48,7 +48,7 @@ RUN addgroup -S appuser \
     && adduser -S -G appuser -H appuser \
     && chown -R appuser:appuser /app /data
 
-# 容器内监听 8080（非 root 无法绑定 80 特权端口）；本地运行仍默认 5001
+# 默认监听 8080（非 root 无法绑定 80 特权端口），本地与容器一致
 EXPOSE 8080
 
 # 所有运行时状态集中在 /data，宿主机只需映射这一个路径

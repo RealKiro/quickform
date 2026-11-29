@@ -20,9 +20,9 @@ ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', '')
 if IN_CONTAINER and not ADMIN_PASSWORD:
     raise RuntimeError('容器部署必须设置 ADMIN_PASSWORD 环境变量，例如 -e ADMIN_PASSWORD=$(openssl rand -base64 18)')
 
-# 服务监听端口。本地直接运行保持原端口 5001；
-# 容器部署由 Dockerfile 注入 PORT=8080（非 root 无法绑定 80 特权端口）
-PORT = int(os.getenv('PORT', '5001'))
+# 服务监听端口，默认 8080（非 root 无法绑定 80 特权端口）。
+# 本地直接运行与容器部署保持一致，均可通过 PORT 环境变量覆盖
+PORT = int(os.getenv('PORT', '8080'))
 
 # SQLite 数据库连接地址
 # 格式: sqlite:///相对路径 或 sqlite:////绝对路径
