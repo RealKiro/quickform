@@ -112,7 +112,7 @@ qf task export <apiid> task.zip --include-data
 
 ### 前置条件（两个，缺一不可）
 
-1. **本地服务已启动**：教师版默认监听 `0.0.0.0:8080`（默认账号 `wst` / 密码 `quickform`）；校园版地址由学校 / 机构提供。
+1. **本地服务已启动**：教师版默认监听 `0.0.0.0:8080`（默认账号 `admin` / 密码 `quickform`）；校园版地址由学校 / 机构提供。
 2. **CLI 功能已启用**：校园版 / 教师版以 QFLink 授权码为 CLI 开关。需先在「设置 → QFLink授权码」中填写 QFLink 授权码；未填写时**所有 `/cli/*` 请求返回 403**：
 
    ```
@@ -136,7 +136,7 @@ qf task export <apiid> task.zip --include-data
 ```bash
 # 登录本地站点（--base-url 必须放在子命令之前）
 qf --base-url <LOCAL_BASE_URL> login
-# 按提示输入账号密码（默认 wst / quickform；也可使用 用户名 + QFLink 授权码 认证）
+# 按提示输入账号密码（默认 admin / quickform；也可使用 用户名 + QFLink 授权码 认证）
 
 # 创建任务（直接返回 apiid，无需再解析页面）
 qf --base-url <LOCAL_BASE_URL> task add "三年级数学加减法练习" "课堂限时练习工具"
@@ -173,7 +173,7 @@ qf --base-url <LOCAL_BASE_URL> task export <apiid> task.zip --include-data
 |------|-----------|
 | `403 CLI 功能未开启...` | 未填写 QFLink 授权码，或登录用的凭据不含有效授权码。到「设置 → QFLink授权码」填写后重新 `login` |
 | 连接超时 / 拒绝连接 | `LOCAL_BASE_URL` 错误或服务未启动，先 `curl -I <LOCAL_BASE_URL>` 验证 |
-| 账号或密码错误 | 核对凭据（默认 `wst` / `quickform`），或改用 用户名 + QFLink 授权码 |
+| 账号或密码错误 | 核对凭据（默认 `admin` / `quickform`），或改用 用户名 + QFLink 授权码 |
 
 > **旧版（1.5）的差异**：QuickForm 1.5 本地部署版没有 `/cli/*` 接口，只能 session 登录后用正则从 `/task/<数字id>` 页面解析 apiid。QuickForm 3.0 已内置完整 `/cli/*` 接口（`/cli/version`、`/cli/getuser`、`/cli/add`、`/cli/list`、`/cli/show`、`/cli/export_task`、`/cli/upload`），直接用 `qf` 命令即可，**apiid 由 `qf task add` 直接返回**，无需任何页面解析 hack。
 

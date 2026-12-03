@@ -1018,7 +1018,7 @@ def login():
     show_qf_login = False
     db = SessionLocal()
     try:
-        default_user = db.query(User).filter_by(username='wst').first()
+        default_user = db.query(User).filter_by(username=cfg.ADMIN_USER).first()
         if default_user and check_password_hash(default_user.password, 'quickform'):
             show_qf_login = True
     finally:
@@ -1048,7 +1048,7 @@ def login():
                 db = SessionLocal()
                 try:
                     # 更新本地默认用户为 QuickForm.cn 账号
-                    user = db.query(User).filter_by(username='wst').first()
+                    user = db.query(User).filter_by(username=cfg.ADMIN_USER).first()
                     if user:
                         user.username = qf_username
                         user.password = generate_password_hash(qf_password)
@@ -2808,7 +2808,7 @@ def system_init():
 
             user = db.query(User).filter_by(id=current_user.id).first()
             if user:
-                user.username = 'wst'
+                user.username = cfg.ADMIN_USER
                 user.password = generate_password_hash('quickform')
 
             all_tasks = db.query(Task).order_by(Task.id).all()

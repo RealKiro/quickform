@@ -13,7 +13,7 @@ MARKER = '/data/.admin_initialized'
 
 
 def main():
-    username = os.getenv('ADMIN_USER', 'wst').strip() or 'wst'
+    username = os.getenv('ADMIN_USER', 'admin').strip() or 'admin'
     password = os.getenv('ADMIN_PASSWORD', '')
 
     if not password:

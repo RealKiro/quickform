@@ -123,7 +123,7 @@ QuickForm 的在线版（https://quickform.cn）是账号体系与 QFLink 互联
 
 ### C. 教师版处理（默认检查本机 8080）
 
-1. **默认账号**：`wst`，**默认密码**：`quickform`。
+1. **默认账号**：`admin`，**默认密码**：`quickform`。
 
 2. **优先检查本地 8080 端口**（按以下优先级）：
 
@@ -181,7 +181,7 @@ QuickForm 的在线版（https://quickform.cn）是账号体系与 QFLink 互联
    ```bash
    qf --base-url <LOCAL_BASE_URL> login
    ```
-   按提示输入账号密码（默认 `wst` / `quickform`）。
+   按提示输入账号密码（默认 `admin` / `quickform`）。
 
 后续所有本地地址均使用变量 `LOCAL_BASE_URL`（校园版地址或教师版地址），不得硬编码 IP。
 

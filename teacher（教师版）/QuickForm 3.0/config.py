@@ -15,7 +15,7 @@ if IN_CONTAINER and SECRET_KEY == 'dev_secret_key':
 
 # 管理员账号：容器首次启动时由 docker-entrypoint.sh 调用 bootstrap_admin.py 重置种子账号。
 # 仅在首次启动生效，之后用户在 Web 界面改的密码不会被环境变量覆盖。
-ADMIN_USER = os.getenv('ADMIN_USER', 'wst').strip() or 'wst'
+ADMIN_USER = os.getenv('ADMIN_USER', 'admin').strip() or 'admin'
 ADMIN_PASSWORD = os.getenv('ADMIN_PASSWORD', '')
 if IN_CONTAINER and not ADMIN_PASSWORD:
     raise RuntimeError('容器部署必须设置 ADMIN_PASSWORD 环境变量，例如 -e ADMIN_PASSWORD=$(openssl rand -base64 18)')
