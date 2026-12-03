@@ -406,6 +406,7 @@ qf --base-url <LOCAL_BASE_URL> data <apiid>
 **技术规范：**
 - 单一 HTML 文件，代码内联
 - 使用 ECharts 渲染图表
+- **地址协议必须与站点实际协议一致**：在线版 / 反向代理（如 Cloudflare）场景下强制用 `https://` / `wss://`。若写成 `http://`，301 跳转到 HTTPS 时重定向响应不带 CORS 头，浏览器会拦截 fetch 并报 `No 'Access-Control-Allow-Origin' header`（本地 file:// 打开尤其明显）；HTTPS 页面里写 `ws://` 还会被混合内容策略直接拒绝。本地局域网部署无跳转，用 `http://` / `ws://` 即可。**推荐用下面的协议自适应写法自动处理，不要硬编码协议**
 - 启动时自动从 `FETCH_URL` 拉取全量数据并渲染
 - **实时更新：优先使用 WebSocket 推送**（本地部署版支持 `ws://<BASE>/ws/<apiid>` 订阅通道，每条新提交实时推送，无需轮询）；**若 5 秒内 WebSocket 连不上（如在线版未开通 WS），自动降级为每 5 秒轮询** `FETCH_URL`
 - 布局适合投影展示（16:9 友好、字体偏大）
@@ -417,8 +418,21 @@ qf --base-url <LOCAL_BASE_URL> data <apiid>
 
 **实时更新代码模板（原生 WebSocket，零依赖 + 自动降级轮询）：**
 ```javascript
+// ===== 地址协议自适应（必用，不要硬编码 http/https）=====
+// 页面由服务端打开时直接用同源 origin（协议天然匹配）；
+// 本地 file:// 双击打开时按 host 推断：公网域名→https/wss，内网地址→http/ws。
+// 写法：把 <HOST> 换成服务器地址（如 quickform.cc 或 192.168.1.10:8080）。
+function qfOrigin(host) {
+  if (/^https?:$/.test(location.protocol)) return location.origin;
+  var local = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/i.test(host);
+  return (local ? 'http' : 'https') + '://' + host;
+}
+var QF_ORIGIN = qfOrigin('<HOST>');
+var FETCH_URL = QF_ORIGIN + '/api/<apiid>/all';
+var SUBMIT_URL = QF_ORIGIN + '/api/<apiid>';
+
 // ===== 实时更新：WebSocket 优先，失败自动降级轮询 =====
-const WS_URL = 'WS_URL';          // ws(s)://<BASE>/ws/<apiid>
+const WS_URL = QF_ORIGIN.replace(/^http/, 'ws') + '/ws/<apiid>';
 const FALLBACK_INTERVAL = 5000;   // 降级轮询间隔（毫秒，可修改）
 let ws = null;
 let wsReady = false;
@@ -426,7 +440,7 @@ let pollTimer = null;
 
 // 全量拉取（初始化 & 降级轮询共用）
 async function fetchData() {
-  const response = await fetch('FETCH_URL');
+  const response = await fetch(FETCH_URL);
   const data = await response.json();
   render(data.submissions);   // data.submissions 为提交记录数组，按实际结构处理
 }

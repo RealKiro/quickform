@@ -223,10 +223,23 @@ QuickForm 3.0 返回标准 JSON（在线版与校园版 / 教师版一致）：
 
 ### 页面端代码模板
 
+> ⚠️ **协议必须匹配站点实际协议**：在线版或经 Cloudflare / Nginx 强制 HTTPS 的站点，`SUBMIT_URL` / `FETCH_URL` / `WS_URL` 必须写 `https://` / `wss://`。若写 `http://`，浏览器会在 301 跳转时被 CORS 拦截（重定向响应不带 `Access-Control-Allow-Origin`），报 `No 'Access-Control-Allow-Origin' header`。HTTPS 页面里写 `ws://` 还会被混合内容策略拒绝（须用 `wss://`）。本地局域网无强制跳转，用 `http://` / `ws://` 即可。**推荐用下面的协议自适应写法，不要硬编码协议**：服务端打开的页面用同源 origin，本地 file:// 双击打开的页面按 host 推断（公网→https，内网→http）。
+
 ```javascript
+// 协议自适应：把 <HOST> 换成服务器地址（如 quickform.cc 或 192.168.1.10:8080）
+function qfOrigin(host) {
+  if (/^https?:$/.test(location.protocol)) return location.origin;
+  var local = /^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/i.test(host);
+  return (local ? 'http' : 'https') + '://' + host;
+}
+var QF_ORIGIN = qfOrigin('<HOST>');
+var SUBMIT_URL = QF_ORIGIN + '/api/<apiid>';
+var FETCH_URL = QF_ORIGIN + '/api/<apiid>/all';
+var WS_URL = QF_ORIGIN.replace(/^http/, 'ws') + '/ws/<apiid>';
+
 // 提交
 async function submitData(formData) {
-  const response = await fetch('SUBMIT_URL', {
+  const response = await fetch(SUBMIT_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(formData)
@@ -236,7 +249,7 @@ async function submitData(formData) {
 
 // 大屏拉取
 async function fetchData() {
-  const response = await fetch('FETCH_URL');
+  const response = await fetch(FETCH_URL);
   const data = await response.json();
   // data.submissions 为提交记录数组
   return data;

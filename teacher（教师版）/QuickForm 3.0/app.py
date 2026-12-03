@@ -34,6 +34,13 @@ load_dotenv()
 import config as cfg
 
 app = Flask(__name__)
+
+# Cloudflare 等反向代理在边缘终止 HTTPS、回源走 HTTP，导致 request.host_url
+# 生成 http:// 地址；大屏/提交页若为跨域或 HTTPS 页面会触发 CORS 301 与混合内容拦截。
+# 仅信任 X-Forwarded-Proto（不启用 x_for，保留现有 X-Forwarded-For 的 IP 记录逻辑）。
+from werkzeug.middleware.proxy_fix import ProxyFix
+app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1)
+
 app.config['SECRET_KEY'] = cfg.SECRET_KEY
 app.config['UPLOAD_FOLDER'] = cfg.UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = cfg.MAX_CONTENT_LENGTH
