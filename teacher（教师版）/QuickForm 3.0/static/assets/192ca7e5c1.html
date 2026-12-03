@@ -409,7 +409,7 @@
 <div class="api-bar">
     <div class="api-inner">
         <span class="api-label">🔗 API 地址</span>
-        <input type="text" id="apiUrlInput" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:5001/api/任务ID">
+        <input type="text" id="apiUrlInput" spellcheck="false" autocomplete="off" placeholder="http://127.0.0.1:8080/api/任务ID">
         <button id="apiSaveBtn" type="button">保存</button>
         <button id="apiResetBtn" type="button" class="api-reset">重置</button>
         <span id="apiStatus" class="api-status"></span>
@@ -454,17 +454,17 @@
     <!-- 提交按钮 -->
     <button id="submitDataBtn" class="submit-btn">🚀 上传提交数据</button>
     <div id="statusMessage" class="status-msg">✅ 等待操作，图片将自动压缩至2MB以内</div>
-    <footer>支持移动端 · 自动压缩 · 数据提交至 <span id="apiFooter">http://127.0.0.1:5001/api/AqfASqtCXPJ/</span></footer>
+    <footer>支持移动端 · 自动压缩 · 数据提交至 <span id="apiFooter">http://127.0.0.1:8080/api/AqfASqtCXPJ/</span></footer>
 </div>
 
 <script>
     // ---------- API 地址管理（导航栏下方可修改，持久化到 localStorage，两页共用） ----------
     // 默认基础端点（不带 all）：提交数据 POST 到此地址；
     // 获取数据时会自动在其后追加 'all'（见 getAllUrl）
-    const DEFAULT_API_URL = 'http://127.0.0.1:5001/api/AqfASqtCXPJ/';
+    const DEFAULT_API_URL = 'http://127.0.0.1:8080/api/AqfASqtCXPJ/';
 
     // 规范化基础端点：去掉尾部多余斜杠、兼容旧配置里误带的 /all，
-    // 保证结果始终形如 http://127.0.0.1:5001/api/任务ID/
+    // 保证结果始终形如 http://127.0.0.1:8080/api/任务ID/
     function normalizeApiUrl(url) {
         let u = (url || DEFAULT_API_URL).trim();
         while (u.endsWith('/')) u = u.slice(0, -1);                 // 去掉尾部斜杠
@@ -479,7 +479,7 @@
         }
     }
     // 获取数据用地址：在基础端点后自动追加 'all'
-    // http://127.0.0.1:5001/api/AqfASqtCXPJ/ -> http://127.0.0.1:5001/api/AqfASqtCXPJ/all
+    // http://127.0.0.1:8080/api/AqfASqtCXPJ/ -> http://127.0.0.1:8080/api/AqfASqtCXPJ/all
     function getAllUrl() {
         const base = getApiUrl();
         return (base.endsWith('/') ? base.slice(0, -1) : base) + '/all';

@@ -109,7 +109,7 @@ QuickForm 的在线版（https://quickform.cn）是账号体系与 QFLink 互联
 
 ### B. 校园版处理
 
-- 向用户询问学校/机构提供的访问地址（如 `http://10.0.0.5:5001` 或校园内网域名），并验证可访问：
+- 向用户询问学校/机构提供的访问地址（如 `http://10.0.0.5:8080` 或校园内网域名），并验证可访问：
   ```bash
   curl -s -o /dev/null -w "%{http_code}" <校园版地址>/
   ```
@@ -158,7 +158,7 @@ QuickForm 的在线版（https://quickform.cn）是账号体系与 QFLink 互联
    - 用户选择**安装** → 按官方提供的部署方式（官网 quickform.cn / 虚谷计划 https://www.vvplan.cn/）完成本地部署，安装完成后重新检测 8080。
    - 用户选择**提供地址** → 获取用户输入后再次验证，通过后保存。
 
-   > ⚠️ **重要提醒**：最终地址**不要使用 `127.0.0.1`**。`127.0.0.1` 只在本机可访问，学生用手机或其他电脑打开时会失败。请使用本机**局域网 IP**（如 `192.168.x.x:5001`）或校园内网域名。
+   > ⚠️ **重要提醒**：最终地址**不要使用 `127.0.0.1`**。`127.0.0.1` 只在本机可访问，学生用手机或其他电脑打开时会失败。请使用本机**局域网 IP**（如 `192.168.x.x:8080`）或校园内网域名。
 
    **保存地址到凭据文件：**
    ```bash
@@ -228,6 +228,7 @@ duration: 用时秒数（数字）
 
 **教师端可视化需求**
 - 希望看到哪些图表（柱状图/饼图/折线图/词云/排行榜等）
+- 是否需要流程图 / 甘特图 / 思维导图：有则用本地 Mermaid（`../vendor/mermaid/mermaid.min.js`），见 `references/china-cdn.md`
 - 数据统计维度（按班级对比/答题分布/正确率/平均分/时间趋势等）
 - 教师端整体风格、实时刷新间隔（默认 5 秒，可修改）
 
@@ -315,6 +316,10 @@ qf --base-url <LOCAL_BASE_URL> task add "<任务名称>" "<工具简介>"
 
 <!-- ECharts 图表（教师端用）-->
 <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+
+<!-- Mermaid（约 3.5MB）：仅当页面确实需要流程图/甘特图/思维导图时才引入，普通页面不要加载 -->
+<!-- <script src="../vendor/mermaid/mermaid.min.js"
+        onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js'"></script> -->
 
 <!-- Font Awesome 图标 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6/css/all.min.css">
